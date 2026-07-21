@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EV-323 · Medidor Venturi — Ficha técnica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@500;700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+:root{
+  --blue-deep:#132d42;
+  --blue-mid:#1f4863;
+  --blue-panel:#20465f;
+  --blue-line:#6fa3c4;
+  --blue-line-faint:rgba(111,163,196,0.18);
+  --paper:#eee6d4;
+  --paper-dark:#e2d8bf;
+  --ink:#20242b;
+  --ink-soft:#4b5563;
+  --brass:#c3902f;
+  --brass-dark:#8f6620;
+  --red-gauge:#a6402c;
+  --green-ok:#4a7d5c;
+  --radius:2px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  /* layered background: gradient + subtle radial accents + grid */
+  background:
+    radial-gradient(circle at 8% 18%, rgba(255,255,255,0.03), transparent 14%),
+    radial-gradient(circle at 88% 82%, rgba(255,255,255,0.02), transparent 18%),
+    linear-gradient(180deg, #081d28 0%, var(--blue-deep) 60%),
+    linear-gradient(var(--blue-line-faint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--blue-line-faint) 1px, transparent 1px);
+  background-size:cover, cover, cover, 28px 28px, 28px 28px;
+  color:var(--paper);
+  font-family:'Source Serif 4', serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+}
+.wrap{max-width:1180px;margin:18px auto;padding:28px 26px 80px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px; box-shadow:0 18px 50px rgba(2,8,18,0.55);}
+
+/* ---------- TITLE BLOCK ---------- */
+.titleblock{
+  border:2px solid var(--blue-line);
+  background:var(--blue-mid);
+  display:grid;
+  grid-template-columns:1fr auto;
+  margin-bottom:18px;
+}
+.tb-main{padding:18px 22px;}
+.tb-eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;letter-spacing:.18em;color:var(--brass);
+  text-transform:uppercase;margin-bottom:6px;
+}
+.tb-title{
+  font-family:'Big Shoulders Stencil',sans-serif;
+  font-weight:800;
+  font-size:clamp(30px,5vw,52px);
+  line-height:.95;
+  color:var(--paper);
+  letter-spacing:.01em;
+  margin:0;
+  text-transform:uppercase;
+}
+.tb-sub{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;color:var(--blue-line);
+  margin-top:6px;letter-spacing:.02em;
+}
+.tb-grid{
+  display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;
+  border-left:2px solid var(--blue-line);
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  min-width:230px;
+}
+.authorline{display:flex;justify-content:center;padding:10px 14px;margin:12px 0 18px;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03);}
+.author-inner{display:flex;gap:18px;align-items:center;font-family:'IBM Plex Mono',monospace;color:var(--paper);font-size:13px}
+.author-item strong{color:var(--brass);margin-right:6px;font-weight:700}
+.tb-cell{
+  border-right:1px solid var(--blue-line-faint);
+  border-bottom:1px solid var(--blue-line-faint);
+  padding:8px 10px;
+}
+.tb-cell b{display:block;color:var(--brass);font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
+.tb-cell span{color:var(--paper);}
+
+/* ---------- NAV ---------- */
+nav.tabs{
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;
+}
+nav.tabs button{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;letter-spacing:.05em;
+  background:var(--blue-mid);
+  border:1px solid var(--blue-line);
+  color:var(--blue-line);
+  padding:10px 16px;
+  cursor:pointer;
+  transition:all .15s ease;
+  text-transform:uppercase;
+}
+nav.tabs button:hover{background:var(--blue-panel);color:var(--paper);}
+nav.tabs button.active{
+  background:var(--brass);
+  border-color:var(--brass);
+  color:var(--blue-deep);
+  font-weight:600;
+}
+
+/* ---------- PANELS ---------- */
+section.panel{display:none;}
+section.panel.active{display:block;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.card{
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--blue-line);
+  padding:26px 28px;
+  margin-bottom:18px;
+  position:relative;
+  border-radius:8px;
+}
+.card::before{
+  content:attr(data-tag);
+  position:absolute;top:-11px;left:20px;
+  background:var(--brass);
+  color:var(--blue-deep);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;letter-spacing:.12em;
+  padding:3px 10px;
+  text-transform:uppercase;
+}
+.card h2{
+  font-family:'Big Shoulders Stencil',sans-serif;
+  font-weight:700;
+  font-size:26px;
+  text-transform:uppercase;
+  margin:6px 0 14px;
+  color:var(--blue-deep);
+  border-bottom:2px solid var(--brass);
+  padding-bottom:8px;
+}
+.card p{line-height:1.65;font-size:15.5px;color:var(--ink-soft);margin:0 0 12px;}
+.card p b{color:var(--ink);}
+.eqrow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  background:#fdfbf6;
+  border-top:1px solid var(--paper-dark);
+  border-bottom:1px solid var(--paper-dark);
+  padding:16px 10px;
+  margin:14px 0;
+  overflow-x:auto;
+}
+.eqrow .eq-math{flex:1;text-align:center;min-width:0;}
+.eqrow .eq-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;color:var(--ink-soft);
+  white-space:nowrap;
+}
+.eqrow .katex{font-size:1.08em;}
+.calc-box{
+  background:var(--blue-deep);
+  padding:14px 18px;
+  margin-top:8px;
+  border-left:3px solid var(--green-ok);
+  overflow-x:auto;
+}
+.calc-box .katex{color:#e8f1f8;font-size:1.02em;}
+.calc-box .eq-result{color:#ffd98a;}
+
+/* ---------- SCHEMATIC ---------- */
+.schematic-wrap{
+  background:var(--blue-deep);
+  border:1px solid var(--blue-line);
+  padding:10px;
+  margin:14px 0 4px;
+}
+svg.diagram{width:100%;height:auto;display:block;}
+.gauge-label{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:var(--paper);}
+.dim-label{font-family:'IBM Plex Mono',monospace;font-size:10px;fill:var(--blue-line);}
+
+/* ---------- DATA FORM ---------- */
+.data-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:16px;
+  margin:16px 0;
+}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--blue-mid);
+  font-weight:600;
+}
+.field input, .field select{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:15px;
+  padding:9px 10px;
+  border:1px solid var(--ink-soft);
+  background:#fff;
+  color:var(--ink);
+}
+.field input:focus, .field select:focus{outline:2px solid var(--brass);outline-offset:0;}
+.field small{color:var(--ink-soft);font-size:11px;}
+
+    .btn-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+    /* allow both <button> and <a> to use .action styles */
+    .action{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.05em;text-transform:uppercase;padding:12px 22px;border:none;cursor:pointer;background:var(--brass);color:var(--blue-deep);font-weight:700;transition:transform .1s ease, background .15s ease;text-decoration:none}
+    .action:hover{background:var(--brass-dark)}
+    .action:active{transform:scale(.97)}
+    .action.secondary{background:transparent;border:1px solid var(--ink-soft);color:var(--ink);font-weight:500;padding:10px 16px}
+    .action.secondary:hover{background:var(--paper-dark)}
+
+    /* make the top-right 'Inicio' link visible on dark background */
+    #btn-home{
+      display:inline-block;
+      background:rgba(255,255,255,0.06);
+      color:var(--paper) !important;
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:8px;
+      text-decoration:none;
+    }
+    #btn-home:hover{background:rgba(255,255,255,0.10);color:var(--paper) !important}
+
+    button.action{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;letter-spacing:.05em;
+  text-transform:uppercase;
+  padding:12px 22px;
+  border:none;cursor:pointer;
+  background:var(--brass);
+  color:var(--blue-deep);
+  font-weight:700;
+  transition:transform .1s ease, background .15s ease;
+}
+    button.action:hover{background:var(--brass-dark);}
+    button.action:active{transform:scale(.97);}
+    button.action.secondary{
+      background:transparent;
+      border:1px solid var(--ink-soft);
+      color:var(--ink);
+      font-weight:500;
+    }
+    button.action.secondary:hover{background:var(--paper-dark);}
+
+.status-line{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;color:var(--green-ok);
+  margin-top:10px;min-height:16px;
+}
+
+/* ---------- STEPS ---------- */
+.step{
+  display:grid;
+  grid-template-columns:52px 1fr;
+  gap:14px;
+  padding:16px 0;
+  border-bottom:1px solid var(--paper-dark);
+}
+.step:last-child{border-bottom:none;}
+.step-num{
+  font-family:'Big Shoulders Stencil',sans-serif;
+  font-size:34px;font-weight:800;
+  color:var(--brass);
+  line-height:1;
+}
+.step-body h3{
+  margin:0 0 6px;font-size:16px;
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--blue-deep);text-transform:uppercase;letter-spacing:.03em;
+}
+.step-body p{margin:0 0 8px;}
+
+/* ---------- RESULTS TABLE ---------- */
+table.results{
+  width:100%;border-collapse:collapse;margin:14px 0 22px;
+  font-family:'IBM Plex Mono',monospace;font-size:13.5px;
+}
+table.results th, table.results td{
+  border:1px solid var(--ink-soft);
+  padding:9px 12px;text-align:left;
+}
+table.results th{background:var(--blue-mid);color:var(--paper);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.05em;}
+table.results td.val{color:var(--red-gauge);font-weight:600;text-align:right;}
+table.results tr:nth-child(even){background:var(--paper-dark);}
+
+table.notes{
+  width:100%;border-collapse:collapse;margin:14px 0 6px;
+  font-size:13.5px;
+}
+table.notes th, table.notes td{
+  border:1px solid var(--ink-soft);
+  padding:10px 12px;text-align:left;vertical-align:top;
+}
+table.notes th{background:var(--blue-mid);color:var(--paper);font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;}
+table.notes tr:nth-child(even){background:var(--paper-dark);}
+table.notes td.col-eq{width:26%;min-width:150px;}
+table.notes td.col-eq .katex{font-size:1em;}
+table.notes td.col-case{width:22%;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:12.5px;}
+table.notes td.col-action{font-weight:500;}
+.chart-block h3{
+  font-family:'IBM Plex Mono',monospace;font-size:13px;
+  text-transform:uppercase;letter-spacing:.05em;
+  color:var(--blue-deep);margin-bottom:8px;
+}
+.chart-holder{background:#fff;border:1px solid var(--ink-soft);padding:14px;height:320px;}
+
+/* ---------- footer stamp ---------- */
+.stamp{
+  margin-top:26px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;color:var(--blue-line);
+  text-align:right;letter-spacing:.05em;
+}
+
+@media (max-width:640px){
+  .titleblock{grid-template-columns:1fr;}
+  .tb-grid{border-left:none;border-top:2px solid var(--blue-line);grid-template-columns:1fr 1fr;}
+  .card{padding:20px 18px;}
+  .step{grid-template-columns:38px 1fr;}
+  .step-num{font-size:26px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="titleblock">
+    <div class="tb-main">
+      <div class="tb-eyebrow">Mecánica de fluidos aplicada · Ficha de cálculo</div>
+      <h1 class="tb-title">Tubo Venturi</h1>
+      <div class="tb-sub">Medidor de flujo másico por caída de presión en estrechamiento</div>
+    </div>
+    <div class="tb-grid">
+      <div class="tb-cell"><b>Plano N°</b><span>EV-323</span></div>
+      <div class="tb-cell"><b>Referencia</b><span>Ejemplo 3.23</span></div>
+      <div class="tb-cell"><b>Fluido base</b><span>Agua líquida</span></div>
+      <div class="tb-cell"><b>Régimen</b><span>Permanente, horizontal</span></div>
+    </div>
+  </div>
+
+  <!-- nombres movidos a la carátula (index.html) -->
+
+  <div style="text-align:right;margin-bottom:10px;">
+    <a href="../index.html" class="action secondary" id="btn-home" style="padding:8px 12px;font-size:13px;">← Inicio</a>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="plan" class="active">01 · Planteamiento</button>
+    <button data-tab="datos">02 · Datos</button>
+    <button data-tab="proc">03 · Procedimiento</button>
+    <button data-tab="res">04 · Resultados</button>
+    <button data-tab="interp">05 · Interpretación</button>
+  </nav>
+
+  <!-- ============ 01 PLANTEAMIENTO ============ -->
+  <section class="panel active" id="plan">
+    <div class="card" data-tag="Enunciado">
+      <h2>Situación de planta</h2>
+      <p>Por una tubería horizontal de <b>agua</b> circula un caudal que debe cuantificarse sin interrumpir el proceso. Se instala un <b>tubo Venturi</b>: un estrechamiento suave que reduce el diámetro de la tubería desde <b>D₁</b> hasta un valor menor <b>D₂</b> en la garganta, y se conectan dos tomas de presión en las secciones (1) y (2), unidas a un manómetro diferencial.</p>
+      <p>Al reducirse el área, la <b>continuidad</b> obliga a que la velocidad aumente en la garganta; por <b>Bernoulli</b>, ese aumento de velocidad implica una caída de presión Δp = p₁ − p₂. Esa caída, medida en el manómetro, es la señal que se usa para inferir el flujo másico ṁ. El objetivo de esta ficha es obtener esa relación ṁ(Δp) y evaluarla con datos concretos de planta.</p>
+      <div class="schematic-wrap">
+        <svg class="diagram" viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#c3902f"/>
+            </marker>
+          </defs>
+          <!-- centerline dashed -->
+          <line x1="40" y1="130" x2="720" y2="130" stroke="#6fa3c4" stroke-width="1" stroke-dasharray="6,5"/>
+
+          <!-- pipe outline: wide - converge - throat - diverge - wide -->
+          <path id="pipe-top" d="M60,60 L230,60 Q300,60 340,105 L420,105 Q480,105 520,60 L700,60"
+                fill="none" stroke="#eee6d4" stroke-width="3"/>
+          <path id="pipe-bot" d="M60,200 L230,200 Q300,200 340,155 L420,155 Q480,155 520,200 L700,200"
+                fill="none" stroke="#eee6d4" stroke-width="3"/>
+
+          <!-- flow particles: wide section (slow) -->
+          <g fill="#ffd98a">
+            <circle r="3.2"><animateMotion dur="2.6s" repeatCount="indefinite" path="M75,130 L225,130"/></circle>
+            <circle r="3.2"><animateMotion dur="2.6s" begin="0.9s" repeatCount="indefinite" path="M75,130 L225,130"/></circle>
+            <circle r="3.2"><animateMotion dur="2.6s" begin="1.8s" repeatCount="indefinite" path="M75,130 L225,130"/></circle>
+          </g>
+          <!-- convergent -->
+          <g fill="#ffd98a">
+            <circle r="3"><animateMotion dur="1s" repeatCount="indefinite" path="M228,130 Q300,130 340,130"/></circle>
+            <circle r="3"><animateMotion dur="1s" begin="0.5s" repeatCount="indefinite" path="M228,130 Q300,130 340,130"/></circle>
+          </g>
+          <!-- throat (fast) -->
+          <g fill="#ff8a65">
+            <circle r="3"><animateMotion dur="0.55s" repeatCount="indefinite" path="M340,130 L420,130"/></circle>
+            <circle r="3"><animateMotion dur="0.55s" begin="0.28s" repeatCount="indefinite" path="M340,130 L420,130"/></circle>
+          </g>
+          <!-- divergent -->
+          <g fill="#ffd98a">
+            <circle r="3"><animateMotion dur="1s" repeatCount="indefinite" path="M420,130 Q480,130 520,130"/></circle>
+            <circle r="3"><animateMotion dur="1s" begin="0.5s" repeatCount="indefinite" path="M420,130 Q480,130 520,130"/></circle>
+          </g>
+          <!-- exit wide (slow) -->
+          <g fill="#ffd98a">
+            <circle r="3.2"><animateMotion dur="2.6s" repeatCount="indefinite" path="M523,130 L695,130"/></circle>
+            <circle r="3.2"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M523,130 L695,130"/></circle>
+          </g>
+
+          <!-- station markers -->
+          <circle cx="130" cy="130" r="12" fill="none" stroke="#c3902f" stroke-width="2"/>
+          <text x="130" y="135" text-anchor="middle" class="gauge-label" font-weight="600">1</text>
+          <circle cx="380" cy="130" r="12" fill="none" stroke="#c3902f" stroke-width="2"/>
+          <text x="380" y="135" text-anchor="middle" class="gauge-label" font-weight="600">2</text>
+
+          <!-- pressure taps + manometer -->
+          <line x1="130" y1="60" x2="130" y2="25" stroke="#6fa3c4" stroke-width="1.5"/>
+          <line x1="380" y1="105" x2="380" y2="25" stroke="#6fa3c4" stroke-width="1.5"/>
+          <rect x="105" y="8" width="50" height="18" fill="none" stroke="#eee6d4" stroke-width="1.2"/>
+          <text x="130" y="21" text-anchor="middle" class="gauge-label" id="lbl-p1">p₁</text>
+          <rect x="355" y="8" width="50" height="18" fill="none" stroke="#eee6d4" stroke-width="1.2"/>
+          <text x="380" y="21" text-anchor="middle" class="gauge-label" id="lbl-p2">p₂</text>
+          <line x1="155" y1="17" x2="355" y2="17" stroke="#a6402c" stroke-width="1.5" stroke-dasharray="3,3"/>
+          <text x="255" y="10" text-anchor="middle" class="gauge-label" fill="#ffb199">Δp = p₁ − p₂</text>
+
+          <!-- dimension callouts -->
+          <line x1="60" y1="215" x2="60" y2="60" stroke="#6fa3c4" stroke-width=".6"/>
+          <line x1="230" y1="215" x2="230" y2="200" stroke="#6fa3c4" stroke-width=".6"/>
+          <line x1="60" y1="212" x2="230" y2="212" stroke="#6fa3c4" stroke-width=".6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+          <text x="145" y="228" text-anchor="middle" class="dim-label">D₁</text>
+
+          <line x1="340" y1="235" x2="340" y2="155" stroke="#6fa3c4" stroke-width=".6"/>
+          <line x1="420" y1="235" x2="420" y2="155" stroke="#6fa3c4" stroke-width=".6"/>
+          <line x1="340" y1="232" x2="420" y2="232" stroke="#6fa3c4" stroke-width=".6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+          <text x="380" y="248" text-anchor="middle" class="dim-label">D₂ (garganta)</text>
+
+          <text x="690" y="118" text-anchor="end" class="gauge-label" fill="#6fa3c4" font-size="10">flujo →</text>
+        </svg>
+      </div>
+      <p style="font-size:12.5px;color:#7a8695;margin-top:8px;"><i>Los puntos anaranjados representan partículas de fluido: se aceleran visiblemente al cruzar la garganta, consistente con A₂ &lt; A₁.</i></p>
+    </div>
+
+    <div class="card" data-tag="Pregunta">
+      <h2>Lo que debe entregar el análisis</h2>
+      <p>Se busca primero una expresión general que relacione el flujo másico ṁ con la caída de presión Δp que se lee en el manómetro, válida para cualquier geometría (D₁, D₂) y cualquier fluido de densidad ρ. Esa expresión se evalúa después con los datos concretos de la sección 02, incluyendo el efecto del coeficiente de descarga c_d, que es lo que separa el resultado ideal del comportamiento real del instrumento. Con esos números ya calculados queda por discutir qué tan sensible resulta el instrumento y en qué punto deja de ser razonable seguir tratando el flujo como ideal.</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 DATOS ============ -->
+  <section class="panel" id="datos">
+    <div class="card" data-tag="Entrada">
+      <h2>Datos del caso</h2>
+      <p>Estos son los valores del caso de planta usado en esta ficha. <b>Modifíquelos</b> y pulse «Recalcular» — el procedimiento, la tabla de resultados y las gráficas de la sección 04 se actualizan con los nuevos números, sin cambiar la deducción teórica.</p>
+      <div class="data-grid">
+        <div class="field">
+          <label for="in-D1">Diámetro D₁ (cm)</label>
+          <input type="number" id="in-D1" value="20" min="1" step="0.1">
+          <small>Sección de entrada, antes del estrechamiento</small>
+        </div>
+        <div class="field">
+          <label for="in-D2">Diámetro D₂ (cm)</label>
+          <input type="number" id="in-D2" value="10" min="0.5" step="0.1">
+          <small>Garganta del Venturi</small>
+        </div>
+        <div class="field">
+          <label for="in-dp">Caída de presión Δp (kPa)</label>
+          <input type="number" id="in-dp" value="45" min="0.1" step="0.1">
+          <small>Lectura del manómetro diferencial, p₁ − p₂</small>
+        </div>
+        <div class="field">
+          <label for="in-fluid">Fluido</label>
+          <select id="in-fluid">
+            <option value="998" selected>Agua (20 °C) — ρ = 998 kg/m³</option>
+            <option value="1.204">Aire (20 °C, 1 atm) — ρ = 1.204 kg/m³</option>
+            <option value="850">Aceite ligero — ρ = 850 kg/m³</option>
+            <option value="custom">Personalizado…</option>
+          </select>
+        </div>
+        <div class="field" id="custom-rho-field" style="display:none;">
+          <label for="in-rho">Densidad ρ (kg/m³)</label>
+          <input type="number" id="in-rho" value="998" min="0.1" step="0.1">
+        </div>
+        <div class="field">
+          <label for="in-cd">Coeficiente de descarga c_d</label>
+          <input type="number" id="in-cd" value="0.97" min="0.1" max="1" step="0.01">
+          <small>Típico 0.95–0.99 para Venturi bien fabricado</small>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="action" id="btn-recalc">Recalcular con estos datos</button>
+        <button class="action secondary" id="btn-reset">Restaurar valores del enunciado</button>
+      </div>
+      <div class="status-line" id="status-line">Listo. Valores del enunciado cargados.</div>
+    </div>
+
+    <div class="card" data-tag="Nota">
+      <h2>Validez de los datos</h2>
+      <p>Para que la fórmula de la sección 03 sea aplicable debe cumplirse <b>D₂ &lt; D₁</b> (hay estrechamiento real) y el flujo debe mantenerse subsónico e incompresible, condición razonable para líquidos y para aire a velocidades muy por debajo de Mach 0.3. Si se introduce un valor inválido, el campo correspondiente se marcará y no se recalculará.</p>
+    </div>
+  </section>
+
+  <!-- ============ 03 PROCEDIMIENTO ============ -->
+  <section class="panel" id="proc">
+    <div class="card" data-tag="Deducción">
+      <h2>Procedimiento paso a paso</h2>
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Bernoulli entre (1) y (2)</h3>
+          <p>El conducto es horizontal, así que z₁ = z₂, y se plantea Bernoulli sobre la línea central del tubo entre la sección de entrada y la garganta:</p>
+          <div class="eqrow"><div class="eq-math" id="eq-bernoulli"></div><div class="eq-num">(1)</div></div>
+          <p>Despejando la diferencia de velocidades al cuadrado, con Δp = p₁ − p₂:</p>
+          <div class="eqrow"><div class="eq-math" id="eq-bernoulli2"></div><div class="eq-num">(2)</div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Continuidad</h3>
+          <p>El caudal que entra por la sección 1 es el mismo que atraviesa la garganta, así que A₁V₁ = A₂V₂. Conviene definir la relación de diámetros β, con la que la velocidad de entrada queda en función de V₂:</p>
+          <div class="eqrow"><div class="eq-math" id="eq-continuidad"></div><div class="eq-num">(3)</div></div>
+          <div class="calc-box"><div class="eq-math" id="calc-beta"></div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Combinar y despejar V₂</h3>
+          <p>Se sustituye V₁ = β²V₂ dentro de la ecuación (2) y se despeja la velocidad en la garganta:</p>
+          <div class="eqrow"><div class="eq-math" id="eq-v2gen"></div><div class="eq-num">(4)</div></div>
+          <div class="calc-box"><div class="eq-math" id="calc-v2"></div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>Flujo másico ideal</h3>
+          <p>Con el área de garganta A₂ = πD₂²/4, el flujo másico que resulta de la idealización de Bernoulli, sin considerar fricción, es:</p>
+          <div class="eqrow"><div class="eq-math" id="eq-mideal-gen"></div><div class="eq-num">(5)</div></div>
+          <div class="calc-box"><div class="eq-math" id="calc-a2"></div></div>
+          <div class="calc-box"><div class="eq-math" id="calc-mideal"></div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h3>Corrección por coeficiente de descarga</h3>
+          <p>Bernoulli ignora la fricción y supone un perfil de velocidad uniforme en cada sección, cosa que no ocurre en un tubo real. Esa diferencia se absorbe con c_d, obtenido en calibración de banco para la geometría específica del instrumento:</p>
+          <div class="eqrow"><div class="eq-math" id="eq-mreal-gen"></div><div class="eq-num">(6)</div></div>
+          <div class="calc-box"><div class="eq-math" id="calc-mreal"></div></div>
+          <div class="calc-box"><div class="eq-math" id="calc-q"></div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h3>Velocidad de aproximación V₁</h3>
+          <p>Queda como dato adicional la velocidad en la tubería sin estrechar, antes de llegar al Venturi:</p>
+          <div class="calc-box"><div class="eq-math" id="calc-v1"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 RESULTADOS ============ -->
+  <section class="panel" id="res">
+    <div class="card" data-tag="Resumen">
+      <h2>Resultados numéricos</h2>
+      <table class="results" id="results-table">
+        <tr><th>Magnitud</th><th>Símbolo</th><th>Valor</th></tr>
+        <tr><td>Relación de diámetros</td><td>β = D₂/D₁</td><td class="val" id="r-beta">–</td></tr>
+        <tr><td>Área de garganta</td><td>A₂</td><td class="val" id="r-a2">–</td></tr>
+        <tr><td>Velocidad en garganta</td><td>V₂</td><td class="val" id="r-v2">–</td></tr>
+        <tr><td>Velocidad de aproximación</td><td>V₁</td><td class="val" id="r-v1">–</td></tr>
+        <tr><td>Flujo másico ideal</td><td>ṁ_ideal</td><td class="val" id="r-mideal">–</td></tr>
+        <tr><td>Flujo másico real</td><td>ṁ_real</td><td class="val" id="r-mreal">–</td></tr>
+        <tr><td>Caudal volumétrico real</td><td>Q_real</td><td class="val" id="r-q">–</td></tr>
+      </table>
+
+      <div class="schematic-wrap">
+        <svg class="diagram" id="gauge-svg" viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg">
+          <!-- gauge 1 -->
+          <g transform="translate(190,95)">
+            <circle r="70" fill="#1f4863" stroke="#eee6d4" stroke-width="2"/>
+            <circle r="70" fill="none" stroke="#c3902f" stroke-width="2" stroke-dasharray="4,6"/>
+            <text y="-46" text-anchor="middle" class="gauge-label" fill="#c3902f">p₁ (agujas arriba)</text>
+            <line id="needle1" x1="0" y1="0" x2="0" y2="-52" stroke="#ffd98a" stroke-width="3" stroke-linecap="round"/>
+            <circle r="5" fill="#ffd98a"/>
+            <text y="34" text-anchor="middle" class="gauge-label" id="gauge1-val" font-size="13">–</text>
+          </g>
+          <!-- gauge 2 -->
+          <g transform="translate(570,95)">
+            <circle r="70" fill="#1f4863" stroke="#eee6d4" stroke-width="2"/>
+            <circle r="70" fill="none" stroke="#a6402c" stroke-width="2" stroke-dasharray="4,6"/>
+            <text y="-46" text-anchor="middle" class="gauge-label" fill="#ff8a65">p₂ (garganta)</text>
+            <line id="needle2" x1="0" y1="0" x2="0" y2="-52" stroke="#ffd98a" stroke-width="3" stroke-linecap="round"/>
+            <circle r="5" fill="#ffd98a"/>
+            <text y="34" text-anchor="middle" class="gauge-label" id="gauge2-val" font-size="13">–</text>
+          </g>
+          <line x1="260" y1="95" x2="500" y2="95" stroke="#6fa3c4" stroke-width="1" stroke-dasharray="5,5"/>
+          <text x="380" y="85" text-anchor="middle" class="gauge-label" fill="#ffb199" id="gauge-dp">Δp = – kPa</text>
+        </svg>
+      </div>
+      <p style="font-size:12.5px;color:#7a8695;margin-top:6px;"><i>Las agujas de p₁ y p₂ se reposicionan según el Δp introducido en la sección 02, dentro de una escala de referencia de 0 a 150 kPa.</i></p>
+    </div>
+
+    <div class="card" data-tag="Curvas">
+      <h2>Gráficos de comportamiento</h2>
+
+      <div class="chart-block">
+        <h3>ṁ_real en función de Δp (geometría fija del caso)</h3>
+        <div class="chart-holder"><canvas id="chart-dp"></canvas></div>
+        <p style="font-size:13px;margin-top:8px;">La curva sigue ṁ ∝ √Δp: para duplicar el flujo medido hay que <b>cuadruplicar</b> la caída de presión. El punto marcado corresponde al caso actual.</p>
+      </div>
+
+      <div class="chart-block">
+        <h3>Sensibilidad: ṁ_real en función de β = D₂/D₁ (Δp fijo del caso)</h3>
+        <div class="chart-holder"><canvas id="chart-beta"></canvas></div>
+        <p style="font-size:13px;margin-top:8px;">Gargantas más cerradas (β pequeño) generan más caída de presión por unidad de caudal — el instrumento es más "sensible" pero también introduce más pérdida de carga permanente en la línea.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 INTERPRETACIÓN ============ -->
+  <section class="panel" id="interp">
+    <div class="card" data-tag="Lectura de ingeniería">
+      <h2>Interpretación de resultados</h2>
+      <p style="margin-bottom:10px;">Lectura directa, en formato de nota de campo: qué dice cada relación y qué hacer con eso.</p>
+      <table class="notes">
+        <tr><th>Relación</th><th>En este caso</th><th>Implicación práctica</th></tr>
+        <tr>
+          <td class="col-eq" id="note-eq-1"></td>
+          <td class="col-case">duplicar ṁ → Δp ×4</td>
+          <td class="col-action">Elegir el manómetro para que Δp de operación caiga a media escala, no en un extremo — ahí es donde se pierde resolución.</td>
+        </tr>
+        <tr>
+          <td class="col-eq" id="note-eq-2"></td>
+          <td class="col-case" id="note-case-2">c_d = 0.97 → −3%</td>
+          <td class="col-action">c_d &lt; 0.95 es señal de alerta: revisar geometría del estrechamiento o repetir la calibración del instrumento.</td>
+        </tr>
+        <tr>
+          <td class="col-eq" id="note-eq-3"></td>
+          <td class="col-case" id="note-case-3">β = 0.500</td>
+          <td class="col-action">β chico = más señal, más pérdida de carga permanente. β grande = lo contrario. Ajustar según qué se necesite priorizar en la línea.</td>
+        </tr>
+        <tr>
+          <td class="col-eq" id="note-eq-4"></td>
+          <td class="col-case">sin viscosidad, perfil uniforme</td>
+          <td class="col-action">Ninguna de las dos se cumple en tubería real; c_d es la corrección medida, no un cálculo analítico — no se reemplaza sin recalibrar.</td>
+        </tr>
+        <tr>
+          <td class="col-eq" id="note-eq-5"></td>
+          <td class="col-case">sin partes móviles</td>
+          <td class="col-action">Preferible a un medidor mecánico con fluido limpio y régimen estable; evitar con sólidos en suspensión — erosionan la garganta y taponan las tomas de presión.</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <div class="stamp">EV-323 · Rev. A · Basado en Ejemplo 3.23 — Tubo Venturi</div>
+</div>
+
+<script>
+// ---------------- Tab navigation ----------------
+const tabs = document.querySelectorAll('nav.tabs button');
+const panels = document.querySelectorAll('section.panel');
+tabs.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    tabs.forEach(b=>b.classList.remove('active'));
+    panels.forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------------- State & defaults ----------------
+const DEFAULTS = { D1:20, D2:10, dp:45, rho:998, cd:0.97 };
+let state = {...DEFAULTS};
+let chartDp=null, chartBeta=null;
+
+const $ = id=>document.getElementById(id);
+
+// fluid preset -> custom density field toggle
+$('in-fluid').addEventListener('change', e=>{
+  const v = e.target.value;
+  if(v==='custom'){
+    $('custom-rho-field').style.display='flex';
+  } else {
+    $('custom-rho-field').style.display='none';
+    $('in-rho').value = v;
+  }
+});
+
+function readInputs(){
+  const D1 = parseFloat($('in-D1').value);
+  const D2 = parseFloat($('in-D2').value);
+  const dp = parseFloat($('in-dp').value);
+  const fluidSel = $('in-fluid').value;
+  const rho = fluidSel==='custom' ? parseFloat($('in-rho').value) : parseFloat(fluidSel);
+  const cd = parseFloat($('in-cd').value);
+
+  const errs = [];
+  if(!(D1>0)) errs.push('D1');
+  if(!(D2>0)) errs.push('D2');
+  if(!(D2<D1)) errs.push('D2<D1');
+  if(!(dp>0)) errs.push('dp');
+  if(!(rho>0)) errs.push('rho');
+  if(!(cd>0 && cd<=1)) errs.push('cd');
+
+  return {D1,D2,dp,rho,cd,errs};
+}
+
+function fmt(n, d=3){
+  if(!isFinite(n)) return '—';
+  return n.toLocaleString('es-PE',{maximumFractionDigits:d, minimumFractionDigits:0});
+}
+
+// core physics, all SI internally
+function computeCase(D1cm, D2cm, dpKpa, rho, cd){
+  const D1 = D1cm/100, D2 = D2cm/100;
+  const beta = D2/D1;
+  const dp = dpKpa*1000; // Pa
+  const A2 = Math.PI * D2*D2 / 4;
+  const V2 = Math.sqrt( (2*dp) / (rho*(1-Math.pow(beta,4))) );
+  const V1 = beta*beta*V2;
+  const mIdeal = A2 * Math.sqrt( (2*rho*dp) / (1-Math.pow(beta,4)) );
+  const mReal = cd*mIdeal;
+  const Q = mReal/rho; // m3/s
+  return {beta, A2, V2, V1, mIdeal, mReal, Q};
+}
+
+function kx(id, tex, display=true){
+  const el = $(id);
+  if(!el) return;
+  try{
+    katex.render(tex, el, {throwOnError:false, displayMode:display});
+  }catch(e){ el.textContent = tex; }
+}
+
+function renderStaticEquations(){
+  kx('eq-bernoulli', `\\dfrac{p_1}{\\rho}+\\dfrac{1}{2}V_1^{2}=\\dfrac{p_2}{\\rho}+\\dfrac{1}{2}V_2^{2}`);
+  kx('eq-bernoulli2', `V_2^{2}-V_1^{2}=\\dfrac{2\\,\\Delta p}{\\rho}`);
+  kx('eq-continuidad', `A_1V_1=A_2V_2\\quad\\Rightarrow\\quad V_1=\\beta^{2}V_2,\\qquad \\beta=\\dfrac{D_2}{D_1}`);
+  kx('eq-v2gen', `V_2=\\left[\\dfrac{2\\,\\Delta p}{\\rho\\left(1-\\beta^{4}\\right)}\\right]^{1/2}`);
+  kx('eq-mideal-gen', `\\dot{m}_{ideal}=\\rho A_2 V_2=A_2\\left[\\dfrac{2\\rho\\,\\Delta p}{1-\\beta^{4}}\\right]^{1/2}`);
+  kx('eq-mreal-gen', `\\dot{m}_{real}=c_d\\cdot\\dot{m}_{ideal}`);
+  kx('note-eq-1', `\\dot{m}_{real}\\propto\\sqrt{\\Delta p}`, false);
+  kx('note-eq-4', `\\mu=0,\\ \\ V(r)=\\text{cte}`, false);
+  kx('note-eq-5', `\\dot{m}_{real}=c_d\\cdot\\dot{m}_{ideal}`, false);
+}
+
+function render(){
+  const {D1,D2,dp,rho,cd,errs} = readInputs();
+
+  ['in-D1','in-D2','in-dp','in-cd'].forEach(id=>$(id).style.outline='');
+  if(errs.length){
+    if(errs.includes('D1')) $('in-D1').style.outline='2px solid #a6402c';
+    if(errs.includes('D2')||errs.includes('D2<D1')) $('in-D2').style.outline='2px solid #a6402c';
+    if(errs.includes('dp')) $('in-dp').style.outline='2px solid #a6402c';
+    if(errs.includes('cd')) $('in-cd').style.outline='2px solid #a6402c';
+    $('status-line').style.color = '#e07a63';
+    $('status-line').textContent = errs.includes('D2<D1')
+      ? 'Error: D₂ debe ser menor que D₁ (debe existir un estrechamiento real).'
+      : 'Revise los campos marcados: valores fuera de rango.';
+    return;
+  }
+  $('status-line').style.color = '#4a7d5c';
+  $('status-line').textContent = 'Recalculado — procedimiento, tabla y gráficas actualizados.';
+
+  const c = computeCase(D1,D2,dp,rho,cd);
+
+  // --- step-by-step calc boxes ---
+  const dpPa = dp*1000;
+  const D1m = D1/100, D2m = D2/100;
+  kx('calc-beta', `\\beta=\\dfrac{D_2}{D_1}=\\dfrac{${fmt(D2m,3)}}{${fmt(D1m,3)}}=\\textcolor{#ffd98a}{${fmt(c.beta,3)}}`);
+  kx('calc-v2', `V_2=\\left[\\dfrac{2(${fmt(dpPa,0)}\\ \\text{Pa})}{${fmt(rho,1)}\\ \\text{kg/m}^3\\left(1-${fmt(c.beta,3)}^{4}\\right)}\\right]^{1/2}=\\textcolor{#ffd98a}{${fmt(c.V2,3)}}\\ \\text{m/s}`);
+  kx('calc-a2', `A_2=\\dfrac{\\pi (${fmt(D2m,3)}\\ \\text{m})^{2}}{4}=\\textcolor{#ffd98a}{${fmt(c.A2,6)}}\\ \\text{m}^2`);
+  kx('calc-mideal', `\\dot{m}_{ideal}=(${fmt(rho,1)})(${fmt(c.A2,6)})(${fmt(c.V2,3)})=\\textcolor{#ffd98a}{${fmt(c.mIdeal,3)}}\\ \\text{kg/s}`);
+  kx('calc-mreal', `\\dot{m}_{real}=(${cd})(${fmt(c.mIdeal,3)})=\\textcolor{#ffd98a}{${fmt(c.mReal,3)}}\\ \\text{kg/s}`);
+  kx('calc-q', `Q_{real}=\\dfrac{\\dot{m}_{real}}{\\rho}=\\dfrac{${fmt(c.mReal,3)}}{${fmt(rho,1)}}=\\textcolor{#ffd98a}{${fmt(c.Q*1000,2)}}\\ \\text{L/s}`);
+  kx('calc-v1', `V_1=\\beta^{2}V_2=(${fmt(c.beta,3)})^{2}(${fmt(c.V2,3)})=\\textcolor{#ffd98a}{${fmt(c.V1,3)}}\\ \\text{m/s}`);
+
+  // interpretation table — dynamic inline equations
+  kx('note-eq-2', `c_d=${cd}`, false);
+  $('note-case-2').textContent = `pérdida ≈ ${fmt((1-cd)*100,1)}%`;
+  kx('note-eq-3', `\\beta=${fmt(c.beta,3)}`, false);
+  $('note-case-3').textContent = `garganta al ${fmt(c.beta*100,0)}% de D₁`;
+
+  // --- results table ---
+  $('r-beta').textContent = fmt(c.beta,3);
+  $('r-a2').textContent = fmt(c.A2,6)+' m²';
+  $('r-v2').textContent = fmt(c.V2,3)+' m/s';
+  $('r-v1').textContent = fmt(c.V1,3)+' m/s';
+  $('r-mideal').textContent = fmt(c.mIdeal,3)+' kg/s';
+  $('r-mreal').textContent = fmt(c.mReal,3)+' kg/s';
+  $('r-q').textContent = fmt(c.Q*1000,2)+' L/s';
+
+  // --- interpretation dynamic bits ---
+  // (interpretation dynamic values now handled via the notes table below)
+
+  // --- gauges ---
+  const scaleMax = 150; // kPa reference full-scale
+  const p1kpa = Math.min(scaleMax, dp*1.4 + 20); // representative upstream reading
+  const p2kpa = Math.max(0, p1kpa - dp);
+  const angle1 = -90 + Math.min(1,p1kpa/scaleMax)*180;
+  const angle2 = -90 + Math.min(1,p2kpa/scaleMax)*180;
+  $('needle1').setAttribute('transform', `rotate(${angle1})`);
+  $('needle2').setAttribute('transform', `rotate(${angle2})`);
+  $('gauge1-val').textContent = fmt(p1kpa,1)+' kPa';
+  $('gauge2-val').textContent = fmt(p2kpa,1)+' kPa';
+  $('gauge-dp').textContent = `Δp = ${fmt(dp,1)} kPa`;
+
+  drawCharts(D1,D2,dp,rho,cd,c);
+}
+
+function drawCharts(D1,D2,dp,rho,cd,c){
+  // Chart 1: mReal vs dp, geometry fixed
+  const dpPoints = [];
+  const mPoints = [];
+  const maxDp = Math.max(dp*2.2, 20);
+  for(let i=1;i<=24;i++){
+    const dpi = maxDp*i/24;
+    const ci = computeCase(D1,D2,dpi,rho,cd);
+    dpPoints.push(Math.round(dpi*10)/10);
+    mPoints.push(ci.mReal);
+  }
+  const ctx1 = $('chart-dp').getContext('2d');
+  if(chartDp) chartDp.destroy();
+  chartDp = new Chart(ctx1,{
+    type:'line',
+    data:{ labels:dpPoints, datasets:[
+      { label:'ṁ_real (kg/s)', data:mPoints, borderColor:'#a6402c', backgroundColor:'rgba(166,64,44,0.08)', borderWidth:2.5, pointRadius:0, tension:0.25, fill:true},
+      { label:'Caso actual', data:dpPoints.map((x)=> Math.abs(x-dp)<maxDp/48 ? c.mReal : null), borderColor:'#20242b', backgroundColor:'#c3902f', pointRadius:7, pointStyle:'circle', showLine:false }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      scales:{ x:{title:{display:true,text:'Δp (kPa)'}}, y:{title:{display:true,text:'ṁ_real (kg/s)'}} },
+    }
+  });
+
+  // Chart 2: mReal vs beta, dp fixed
+  const betaPoints = [];
+  const mBetaPoints = [];
+  for(let i=1;i<=22;i++){
+    const b = 0.15 + (0.85-0.15)*i/22;
+    const d2i = D1*b;
+    const ci = computeCase(D1,d2i,dp,rho,cd);
+    betaPoints.push(Math.round(b*100)/100);
+    mBetaPoints.push(ci.mReal);
+  }
+  const ctx2 = $('chart-beta').getContext('2d');
+  if(chartBeta) chartBeta.destroy();
+  chartBeta = new Chart(ctx2,{
+    type:'line',
+    data:{ labels:betaPoints, datasets:[
+      { label:'ṁ_real (kg/s)', data:mBetaPoints, borderColor:'#1f4863', backgroundColor:'rgba(31,72,99,0.08)', borderWidth:2.5, pointRadius:0, tension:0.25, fill:true},
+      { label:'Caso actual', data:betaPoints.map((x)=> Math.abs(x-c.beta)<0.03 ? c.mReal : null), borderColor:'#20242b', backgroundColor:'#c3902f', pointRadius:7, pointStyle:'circle', showLine:false }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      scales:{ x:{title:{display:true,text:'β = D₂/D₁'}}, y:{title:{display:true,text:'ṁ_real (kg/s)'}} },
+      plugins:{legend:{position:'bottom'}}
+    }
+  });
+}
+
+$('btn-recalc').addEventListener('click', render);
+$('btn-reset').addEventListener('click', ()=>{
+  $('in-D1').value = DEFAULTS.D1;
+  $('in-D2').value = DEFAULTS.D2;
+  $('in-dp').value = DEFAULTS.dp;
+  $('in-fluid').value = String(DEFAULTS.rho);
+  $('custom-rho-field').style.display='none';
+  $('in-rho').value = DEFAULTS.rho;
+  $('in-cd').value = DEFAULTS.cd;
+  render();
+});
+
+// initial render once Chart.js is ready
+window.addEventListener('load', ()=>{ renderStaticEquations(); render(); });
+</script>
+</body>
+</html>

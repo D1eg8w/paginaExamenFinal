@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Trabajo Final · Carátula</title>
+  <style>
+    :root{--bg:#0b2a3a;--card:#f7f3ea;--accent:#c3902f;--muted:#7a8695}
+    html,body{height:100%;margin:0;font-family:Georgia, 'Times New Roman', serif;background:linear-gradient(180deg,#061622 0%,#0b2a3a 60%);color:#fff}
+    .center{min-height:100%;display:flex;align-items:center;justify-content:center;padding:36px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:48px;border-radius:12px;max-width:900px;width:100%;box-shadow:0 30px 90px rgba(2,8,18,0.7);border:1px solid rgba(255,255,255,0.04);text-align:center}
+    .cover{display:flex;justify-content:center;margin-bottom:18px}
+    .uni-img{max-width:140px;width:100%;height:auto;border-radius:6px;border:2px solid rgba(255,255,255,0.06);box-shadow:0 8px 20px rgba(2,8,18,0.45);background:rgba(255,255,255,0.02)}
+    h1{margin:6px 0 8px;font-size:22px;letter-spacing:.06em;color:var(--card);font-weight:700}
+    .faculty{font-size:16px;color:var(--card);margin-bottom:18px}
+    h2.title{margin:26px 0 6px;font-size:28px;color:var(--card);font-family:'Big Shoulders Stencil',sans-serif}
+    p.lead{color:var(--muted);margin:6px 0 22px;font-family:Arial, Helvetica, sans-serif}
+    .divider{height:2px;background:linear-gradient(90deg,transparent,var(--card),transparent);margin:18px auto;width:60%}
+    .details{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:14px}
+    .details .row{background:transparent;color:var(--card);padding:6px 10px;border-radius:6px;font-weight:600}
+    .actions{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:20px}
+    .btn{background:var(--accent);color:var(--bg);padding:12px 28px;border-radius:10px;text-decoration:none;font-weight:700}
+    footer{margin-top:22px;color:var(--muted);font-size:13px}
+    @media(max-width:640px){.card{padding:20px}h2.title{font-size:20px}}
+  </style>
+</head>
+<body>
+  <div class="center">
+    <div class="card">
+      <div class="cover">
+        <img class="uni-img" src="universidad.jpg" alt="Logo Universidad / Edificio" />
+      </div>
+      <h1>UNIVERSIDAD NACIONAL HERMILIO VALDIZÁN</h1>
+      <div class="faculty">FACULTAD DE INGENIERÍA INDUSTRIAL, SISTEMAS Y MECATRÓNICA</div>
+
+      <h2 class="title">Examen Final — Mecánica de la Partícula y Cuerpo Rígido</h2>
+      <div class="divider"></div>
+
+      <div class="details">
+        <div class="row"><strong>Libro: Mecanica-de-Fluidos-6ª-Ed-Frank-M.White</strong> </div>
+        <div class="row"><strong>Alumno:</strong> Jair Hansel Flores García</div>
+        <div class="row"><strong>Docente:</strong> Chávez Estrada Jorge Teófilo</div>
+        <div class="row"><strong>Fecha:</strong> <!-- rellena la fecha --> 13-07-2026</div>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="Problema%203.23/Venturi.html">Abrir ejercicio: Tubo Venturi</a>
+      </div>
+
+      <footer></footer>
+    </div>
+  </div>
+</body>
+</html>
